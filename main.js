@@ -1,5 +1,7 @@
 const canvas = document.getElementById("starfield");
 const ctx = canvas.getContext("2d");
+const cursorCanvas = document.getElementById("cursor-trail");
+const cursorCtx = cursorCanvas.getContext("2d");
 
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)"
@@ -283,6 +285,19 @@ class ShootingStarManager {
     });
   }
 
+  spawnCustom({ p0, p1, p2, duration, length, headSize }) {
+    if (this.active.length >= this.maxActive) return;
+    this.active.push({
+      start: performance.now(),
+      duration,
+      p0,
+      p1,
+      p2,
+      length,
+      headSize,
+    });
+  }
+
   draw(now) {
     this.active = this.active.filter((star) => now - star.start < star.duration);
     this.active.forEach((star) => {
@@ -520,6 +535,70 @@ class ConstellationManager {
   }
 }
 
+class CursorTrailManager {
+  constructor(context) {
+    this.ctx = context;
+    this.points = [];
+    this.maxPoints = 80;
+    this.duration = 650;
+  }
+
+  addPoint(point) {
+    this.points.push({
+      x: point.x,
+      y: point.y,
+      time: performance.now(),
+    });
+    if (this.points.length > this.maxPoints) {
+      this.points.shift();
+    }
+  }
+
+  draw(now) {
+    const cutoff = now - this.duration;
+    this.points = this.points.filter((point) => point.time >= cutoff);
+    if (this.points.length < 2) return;
+
+    this.ctx.save();
+    this.ctx.lineCap = "round";
+    this.ctx.lineJoin = "round";
+    this.ctx.shadowBlur = 10;
+    this.ctx.shadowColor = "rgba(140, 170, 255, 0.4)";
+
+    const tail = this.points[0];
+    const head = this.points[this.points.length - 1];
+    const gradient = this.ctx.createLinearGradient(
+      tail.x,
+      tail.y,
+      head.x,
+      head.y
+    );
+    gradient.addColorStop(0, "rgba(155, 185, 255, 0)");
+    gradient.addColorStop(0.4, "rgba(155, 185, 255, 0.2)");
+    gradient.addColorStop(1, "rgba(210, 225, 255, 0.6)");
+    this.ctx.strokeStyle = gradient;
+    this.ctx.lineWidth = 2.2;
+
+    this.ctx.beginPath();
+    this.ctx.moveTo(this.points[0].x, this.points[0].y);
+    for (let i = 1; i < this.points.length - 1; i += 1) {
+      const current = this.points[i];
+      const next = this.points[i + 1];
+      const midX = (current.x + next.x) / 2;
+      const midY = (current.y + next.y) / 2;
+      this.ctx.quadraticCurveTo(current.x, current.y, midX, midY);
+    }
+    this.ctx.lineTo(head.x, head.y);
+    this.ctx.stroke();
+
+    this.ctx.fillStyle = "rgba(210, 225, 255, 0.7)";
+    this.ctx.beginPath();
+    this.ctx.arc(head.x, head.y, 2, 0, Math.PI * 2);
+    this.ctx.fill();
+    this.ctx.restore();
+  }
+}
+
 let width = window.innerWidth;
 let height = window.innerHeight;
 let dpr = window.devicePixelRatio || 1;
@@ -527,6 +606,7 @@ let dpr = window.devicePixelRatio || 1;
 const starfield = new Starfield(ctx);
 const shootingStars = new ShootingStarManager(ctx);
 const constellations = new ConstellationManager(ctx, starfield);
+const cursorTrails = new CursorTrailManager(cursorCtx);
 
 const parallaxElements = Array.from(document.querySelectorAll(".glass-card"));
 let parallaxRaf = null;
@@ -563,6 +643,11 @@ const resizeCanvas = () => {
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cursorCanvas.width = width * dpr;
+  cursorCanvas.height = height * dpr;
+  cursorCanvas.style.width = `${width}px`;
+  cursorCanvas.style.height = `${height}px`;
+  cursorCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   starfield.resize(width, height);
   shootingStars.updateViewport(height);
   scheduleParallax();
@@ -578,6 +663,7 @@ const updateBackToTop = () => {
   const show = window.scrollY > window.innerHeight * 0.6;
   backToTopButton.classList.toggle("is-visible", show);
 };
+let lastPointerPosition = null;
 
 window.addEventListener(
   "scroll",
@@ -588,6 +674,39 @@ window.addEventListener(
     lastScrollY = currentScrollY;
     updateBackToTop();
     scheduleParallax();
+  },
+  { passive: true }
+);
+
+window.addEventListener(
+  "pointermove",
+  (event) => {
+    if (prefersReducedMotion) return;
+    if (event.pointerType && event.pointerType !== "mouse") return;
+    const current = { x: event.clientX, y: event.clientY };
+    if (!lastPointerPosition) {
+      lastPointerPosition = current;
+      cursorTrails.addPoint(current);
+      return;
+    }
+    const dx = current.x - lastPointerPosition.x;
+    const dy = current.y - lastPointerPosition.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 2) {
+      lastPointerPosition = current;
+      return;
+    }
+
+    const steps = Math.min(6, Math.floor(distance / 10));
+    for (let i = 1; i <= steps; i += 1) {
+      const t = i / steps;
+      cursorTrails.addPoint({
+        x: lastPointerPosition.x + dx * t,
+        y: lastPointerPosition.y + dy * t,
+      });
+    }
+    lastPointerPosition = current;
+    cursorTrails.addPoint(current);
   },
   { passive: true }
 );
@@ -631,11 +750,13 @@ scheduleParallax();
 
 const animate = (time) => {
   ctx.clearRect(0, 0, width, height);
+  cursorCtx.clearRect(0, 0, width, height);
   starfield.resetBoosts();
   constellations.update(time, window.scrollY);
   starfield.draw(time, window.scrollY);
   constellations.drawLines(window.scrollY);
   shootingStars.draw(time);
+  cursorTrails.draw(time);
   requestAnimationFrame(animate);
 };
 
