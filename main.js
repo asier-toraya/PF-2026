@@ -541,7 +541,7 @@ const updateParallax = () => {
   parallaxElements.forEach((element) => {
     const rect = element.getBoundingClientRect();
     const offset = rect.top + rect.height * 0.5 - mid;
-    const translate = clamp(-offset * 0.018, -10, 10);
+    const translate = clamp(-offset * 0.012, -6, 6);
     element.style.setProperty("--parallax-y", `${translate.toFixed(2)}px`);
   });
 };
