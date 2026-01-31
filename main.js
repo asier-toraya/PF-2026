@@ -332,7 +332,7 @@ class ConstellationManager {
     this.starfield = starfield;
     this.active = [];
     this.lastTriggered = new Map();
-    this.cooldown = 12000;
+    this.cooldown = 8000;
     this.sectionRegions = {
       home: (x, y, w, h) => x < w * 0.48 && y < h * 0.65,
       projects: (x, y, w, h) => x > w * 0.52 && y < h * 0.7,
@@ -419,7 +419,7 @@ class ConstellationManager {
           ...item,
           dist: Math.hypot(item.x - current.x, item.y - current.y),
         }))
-        .filter((item) => item.dist > 35 && item.dist < 220)
+        .filter((item) => item.dist > 35 && item.dist < 160)
         .sort((a, b) => a.dist - b.dist);
 
       const pickPool = pool.length > 0 ? pool : fallbackCandidates;
@@ -545,6 +545,13 @@ resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
 let lastScrollY = window.scrollY;
+const backToTopButton = document.querySelector("[data-back-to-top]");
+const updateBackToTop = () => {
+  if (!backToTopButton) return;
+  const show = window.scrollY > window.innerHeight * 0.6;
+  backToTopButton.classList.toggle("is-visible", show);
+};
+
 window.addEventListener(
   "scroll",
   () => {
@@ -552,9 +559,12 @@ window.addEventListener(
     const delta = Math.abs(currentScrollY - lastScrollY);
     shootingStars.handleScroll(delta);
     lastScrollY = currentScrollY;
+    updateBackToTop();
   },
   { passive: true }
 );
+
+let currentSectionId = sections[0]?.id || "home";
 
 const observer = new IntersectionObserver(
   (entries) => {
@@ -563,6 +573,7 @@ const observer = new IntersectionObserver(
         const content = entry.target.querySelector(".section-content");
         if (content) content.classList.add("is-visible");
         constellations.trigger(entry.target.id, window.scrollY);
+        currentSectionId = entry.target.id;
       }
     });
   },
@@ -570,6 +581,13 @@ const observer = new IntersectionObserver(
 );
 
 sections.forEach((section) => observer.observe(section));
+
+// Auto-trigger constellations even without scroll.
+const autoConstellationInterval = prefersReducedMotion ? 14000 : 9000;
+window.setInterval(() => {
+  if (!currentSectionId) return;
+  constellations.trigger(currentSectionId, window.scrollY);
+}, autoConstellationInterval);
 
 const revealOnLoad = () => {
   sectionContents.forEach((content) => {
@@ -712,3 +730,13 @@ copyButtons.forEach((button) => {
     }, 1600);
   });
 });
+
+if (backToTopButton) {
+  updateBackToTop();
+  backToTopButton.addEventListener("click", () => {
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  });
+}
