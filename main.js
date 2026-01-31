@@ -593,3 +593,122 @@ const animate = (time) => {
 };
 
 requestAnimationFrame(animate);
+
+// Content microinteractions (no impact on canvas background).
+const i18nElements = document.querySelectorAll("[data-i18n]");
+const i18nHtmlElements = document.querySelectorAll("[data-i18n-html]");
+const langToggle = document.querySelector("[data-lang-toggle]");
+const i18nAriaElements = document.querySelectorAll("[data-i18n-aria]");
+const copyButtons = document.querySelectorAll("[data-copy]");
+const storedLang = window.localStorage.getItem("lang");
+let currentLang = storedLang === "es" || storedLang === "en" ? storedLang : "en";
+
+const setCopyButtonLabel = (button, lang) => {
+  const label =
+    lang === "en" ? button.dataset.labelEn : button.dataset.labelEs;
+  if (label) button.textContent = label;
+};
+
+const applyLanguage = (lang) => {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  window.localStorage.setItem("lang", lang);
+
+  i18nElements.forEach((element) => {
+    const text = element.dataset[lang];
+    if (text) element.textContent = text;
+  });
+
+  i18nHtmlElements.forEach((element) => {
+    const html = element.dataset[lang];
+    if (html) element.innerHTML = html;
+  });
+
+  i18nAriaElements.forEach((element) => {
+    const label = lang === "en" ? element.dataset.ariaEn : element.dataset.ariaEs;
+    if (label) element.setAttribute("aria-label", label);
+  });
+
+  if (langToggle) {
+    const nextLabel = lang === "en" ? langToggle.dataset.enLabel : langToggle.dataset.esLabel;
+    langToggle.textContent = nextLabel || "";
+    langToggle.setAttribute(
+      "aria-label",
+      lang === "en" ? "Switch to Spanish" : "Cambiar a inglés"
+    );
+  }
+
+  copyButtons.forEach((button) => {
+    if (button.dataset.copied === "true") return;
+    setCopyButtonLabel(button, lang);
+  });
+};
+
+if (langToggle) {
+  langToggle.addEventListener("click", () => {
+    const nextLang = currentLang === "en" ? "es" : "en";
+    applyLanguage(nextLang);
+  });
+}
+
+const internalAnchors = document.querySelectorAll('a[href^="#"]');
+internalAnchors.forEach((anchor) => {
+  anchor.addEventListener("click", (event) => {
+    const targetId = anchor.getAttribute("href");
+    if (!targetId || targetId.length < 2) return;
+    const target = document.querySelector(targetId);
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+    history.pushState(null, "", targetId);
+  });
+});
+
+applyLanguage(currentLang);
+copyButtons.forEach((button) => {
+  setCopyButtonLabel(button, currentLang);
+  button.addEventListener("click", async () => {
+    const text = button.getAttribute("data-copy");
+    if (!text) return;
+
+    let success = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        success = true;
+      } catch (error) {
+        success = false;
+      }
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        success = document.execCommand("copy");
+      } catch (error) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+    }
+
+    const successText =
+      currentLang === "en" ? button.dataset.successEn : button.dataset.successEs;
+    const failText =
+      currentLang === "en" ? button.dataset.failEn : button.dataset.failEs;
+    button.textContent = success ? successText : failText;
+    button.classList.add("is-copied");
+    button.dataset.copied = "true";
+    window.setTimeout(() => {
+      button.dataset.copied = "false";
+      setCopyButtonLabel(button, currentLang);
+      button.classList.remove("is-copied");
+    }, 1600);
+  });
+});

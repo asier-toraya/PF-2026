@@ -1,130 +1,418 @@
 <!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portfolio · Desarrollador Web</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Manrope:wght@300;400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <canvas id="starfield" aria-hidden="true"></canvas>
+<html lang="en">
 
-    <header class="nav">
-      <a class="logo" href="#home">A.</a>
-      <nav class="nav-links" aria-label="Secciones principales">
-        <a href="#home">Home</a>
-        <a href="#projects">Proyectos</a>
-        <a href="#about">Sobre mí</a>
-        <a href="#contact">Contacto</a>
-      </nav>
-      <a class="cta" href="#contact">Disponible</a>
-    </header>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asier Gonzalez · Portfolio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
 
-    <main>
-      <section id="home" class="section hero">
-        <div class="section-content">
-          <p class="eyebrow">Creative Web Developer</p>
-          <h1>
-            Interfaces con precisión espacial, microinteracciones sutiles y
-            narrativas visuales.
-          </h1>
-          <p class="lead">
-            Diseño experiencias web premium donde el movimiento guía, nunca
-            distrae. Trabajo con producto, marca y equipos técnicos para llevar
-            ideas complejas a interfaces claras.
-          </p>
-          <div class="meta">
-            <span>Madrid · Remote</span>
-            <span>2026</span>
-          </div>
-        </div>
-      </section>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
 
-      <section id="projects" class="section">
-        <div class="section-content">
-          <p class="eyebrow">Proyectos</p>
-          <h2>Productos digitales con enfoque en detalle y ritmo.</h2>
-          <div class="project-grid">
-            <article class="project-card">
-              <h3>Orbit Studio</h3>
-              <p>
-                Sistema visual para una plataforma creativa, con animaciones
-                guiadas por scroll y tipografía expresiva.
-              </p>
-              <span>Dirección de arte · Frontend</span>
-            </article>
-            <article class="project-card">
-              <h3>Signal Atlas</h3>
-              <p>
-                Dashboard de datos con UI modular, accesible y optimizada para
-                equipos distribuidos.
-              </p>
-              <span>UX · Performance</span>
-            </article>
-            <article class="project-card">
-              <h3>Halo Commerce</h3>
-              <p>
-                E-commerce minimal con microinteracciones sensoriales y
-                arquitectura CSS escalable.
-              </p>
-              <span>Motion · UI Systems</span>
-            </article>
-          </div>
-        </div>
-      </section>
+  <header class="nav">
+    <div class="nav-brand">
+      <a class="logo" href="#home">Asier Gonzalez</a>
+      <span class="nav-role" data-i18n data-en="Web Developer & Cybersecurity"
+        data-es="Desarrollador web & Ciberseguridad">Web Developer & Cybersecurity</span>
+    </div>
+    <nav class="nav-links" aria-label="Primary sections" data-i18n-aria data-aria-en="Primary sections"
+      data-aria-es="Secciones principales">
+      <a href="#home" data-i18n data-en="Home" data-es="Inicio">Home</a>
+      <a href="#about" data-i18n data-en="About" data-es="Sobre mí">About</a>
+      <a href="#workshops" data-i18n data-en="Workshops" data-es="Talleres">Workshops</a>
+      <a href="#proof" data-i18n data-en="Proof of work" data-es="Evidencia">Proof of work</a>
+      <a href="#projects" data-i18n data-en="Projects" data-es="Proyectos">Projects</a>
+      <a href="#contact" data-i18n data-en="Contact" data-es="Contacto">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="button ghost lang-toggle" type="button" data-lang-toggle data-en-label="ES" data-es-label="EN"
+        aria-label="Switch to Spanish">
+        ES
+      </button>
+      <a class="button ghost" href="#contact" data-i18n data-en="Contact" data-es="Contacto">Contact</a>
+    </div>
+  </header>
 
-      <section id="about" class="section">
-        <div class="section-content">
-          <p class="eyebrow">Sobre mí</p>
-          <h2>Trabajo entre la ingeniería y el diseño.</h2>
-          <p class="lead">
-            Me especializo en construir interfaces que se sienten fluidas,
-            limpias y precisas. Mi enfoque prioriza accesibilidad, rendimiento y
-            detalle visual, sin perder claridad.
-          </p>
-          <div class="about-columns">
-            <div>
-              <h4>Enfoque</h4>
-              <p>
-                Motion systems, Canvas, microinteracciones y diseño de sistemas
-                visuales coherentes.
-              </p>
+  <main>
+    <section id="home" class="section hero">
+      <div class="section-content">
+        <div class="hero-grid">
+          <div class="hero-main">
+            <p class="eyebrow reveal" style="--delay: 0s" data-i18n-html
+              data-en="<span class='accent'>Security-focused</span> Web Developer · <span class='accent'>Cybersecurity Analyst</span>"
+              data-es="<span class='accent'>Desarrollador web enfocado en seguridad</span> · <span class='accent'>Analista de ciberseguridad</span>">
+              <span class="accent">Security-focused</span> Web Developer ·
+              <span class="accent">Cybersecurity Analyst</span>
+            </p>
+            <h1 class="reveal" style="--delay: 0.08s">Asier Gonzalez</h1>
+            <p class="lead reveal" style="--delay: 0.14s" data-i18n-html
+              data-en="<span class='accent'>Secure-by-design</span> web development with <span class='accent'>quality</span> in mind."
+              data-es="Desarrollo web <span class='accent'>secure-by-design</span> con foco en <span class='accent'>calidad</span>.">
+              <span class="accent">Secure-by-design</span> web development with <span class="accent">quality</span>
+              in mind.
+            </p>
+            <div class="hero-actions reveal" style="--delay: 0.2s">
+              <a class="button primary" href="#contact" data-i18n data-en="Contact" data-es="Contacto">Contact</a>
+              <a class="button ghost" href="https://github.com/asier-toraya" target="_blank" rel="noopener">GitHub</a>
+              <a class="button ghost" href="https://www.linkedin.com/in/kasier" target="_blank"
+                rel="noopener">LinkedIn</a>
             </div>
-            <div>
-              <h4>Stack</h4>
-              <p>
-                HTML, CSS, JavaScript, WebGL ligero, tooling mínimo y
-                documentación clara.
-              </p>
+          </div>
+          <div class="hero-card glass-card reveal" style="--delay: 0.26s">
+            <div class="meta-row">
+              <span class="meta-label" data-i18n data-en="Specialty" data-es="Especialidad">Specialty</span>
+              <span class="meta-value" data-i18n data-en="Web development and hardening"
+                data-es="Desarrollo web y hardening">Web development and hardening</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label" data-i18n data-en="SOC focus" data-es="Enfoque SOC">SOC focus</span>
+              <span class="meta-value" data-i18n data-en="Detection and incident response"
+                data-es="Detección y respuesta de incidentes">Detection and incident response</span>
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="contact" class="section contact">
-        <div class="section-content">
-          <p class="eyebrow">Contacto</p>
-          <h2>Hablemos de tu próxima experiencia digital.</h2>
-          <p class="lead">
-            Disponible para proyectos selectos y colaboraciones de producto.
-            Si tienes una idea ambiciosa, podemos darle forma.
-          </p>
-          <div class="contact-actions">
-            <a class="cta primary" href="mailto:hola@portfolio.dev"
-              >Enviar mensaje</a
-            >
-            <span>hola@portfolio.dev</span>
+    <section id="about" class="section">
+      <div class="section-content">
+        <p class="eyebrow reveal" style="--delay: 0s" data-i18n data-en="About me" data-es="Sobre mí">
+          About me
+        </p>
+
+        <h2 class="reveal" style="--delay: 0.08s" data-i18n data-en="About me" data-es="Sobre mí">
+          About me
+        </h2>
+
+        <p class="lead reveal" style="--delay: 0.14s" data-i18n-html
+          data-en="Web developer with a strong <span class='accent'>security mindset</span>. I build with <span class='accent'>secure practices</span>, <span class='accent'>performance</span>, and <span class='accent'>hardening basics</span> in mind—supported by hands-on cybersecurity training and strong technical documentation habits."
+          data-es="Desarrollador web con una fuerte <span class='accent'>mentalidad de seguridad</span>. Desarrollo con <span class='accent'>prácticas seguras</span>, <span class='accent'>rendimiento</span> y <span class='accent'>nociones de hardening</span> en mente, apoyado por formación práctica en ciberseguridad y buenos hábitos de documentación técnica.">
+          Web developer with a strong <span class="accent">security mindset</span>.
+          I build with <span class="accent">secure practices</span>,
+          <span class="accent">performance</span>, and
+          <span class="accent">hardening basics</span> in mind—supported by hands-on cybersecurity training and strong
+          technical documentation habits.
+        </p>
+
+        <div class="focus-grid">
+          <article class="glass-card reveal" style="--delay: 0.18s">
+            <h3 data-i18n data-en="Security" data-es="Seguridad">Security</h3>
+            <p data-i18n-html
+              data-en="Focused on <span class='accent'>secure development</span>: OWASP mindset, basic <span class='accent'>hardening</span>, and learning how to reduce common web risks."
+              data-es="Enfocado en <span class='accent'>desarrollo seguro</span>: mentalidad OWASP, <span class='accent'>hardening</span> básico y aprendizaje para reducir riesgos comunes en entornos web.">
+              Focused on <span class="accent">secure development</span>: OWASP mindset,
+              basic <span class="accent">hardening</span>, and learning how to reduce
+              common web risks.
+            </p>
+          </article>
+
+          <article class="glass-card reveal" style="--delay: 0.22s">
+            <h3 data-i18n data-en="Web Performance" data-es="Rendimiento web">
+              Web Performance
+            </h3>
+            <p data-i18n-html
+              data-en="I care about <span class='accent'>fast</span>, accessible interfaces and clean UI systems that feel smooth across devices."
+              data-es="Me enfoco en interfaces <span class='accent'>rápidas</span> y accesibles, con sistemas de UI limpios que se sientan fluidos en cualquier dispositivo.">
+              I care about <span class="accent">fast</span>, accessible interfaces
+              and clean UI systems that feel smooth across devices.
+            </p>
+          </article>
+
+          <article class="glass-card reveal" style="--delay: 0.26s">
+            <h3 data-i18n data-en="SOC mindset" data-es="Mentalidad SOC">
+              SOC mindset
+            </h3>
+            <p data-i18n-html
+              data-en="<span class='accent'>SOC mindset</span>: incident response foundations, security standards awareness, and strong <span class='accent'>technical documentation</span> habits."
+              data-es="<span class='accent'>Mentalidad SOC</span>: fundamentos de respuesta a incidentes, normativa y buenos hábitos de <span class='accent'>documentación técnica</span>.">
+              <span class="accent">SOC mindset</span>: incident response foundations,
+              security standards awareness, and strong
+              <span class="accent">technical documentation</span> habits.
+            </p>
+          </article>
+        </div>
+
+        <div class="about-columns">
+          <div class="glass-card reveal" style="--delay: 0.3s">
+            <h4 data-i18n data-en="Languages" data-es="Idiomas">Languages</h4>
+            <ul class="meta-list">
+              <li data-i18n data-en="Spanish · Native" data-es="Español · Nativo">
+                Spanish · Native
+              </li>
+              <li data-i18n data-en="English · C1" data-es="Inglés · C1">
+                English · C1
+              </li>
+              <li data-i18n data-en="German · A2" data-es="Alemán · A2">
+                German · A2
+              </li>
+            </ul>
+          </div>
+
+          <div class="skills-grid">
+            <div class="skill-card glass-card reveal" style="--delay: 0.34s">
+              <h4 data-i18n data-en="Security" data-es="Seguridad">Security</h4>
+              <p data-i18n
+                data-en="OWASP mindset, vulnerability basics, technical documentation, ISO27001 familiarity, SIEM fundamentals"
+                data-es="Mentalidad OWASP, bases de vulnerabilidades, documentación técnica, nociones de ISO27001, fundamentos de SIEM">
+                OWASP mindset, vulnerability basics, technical documentation,
+                ISO27001 familiarity, SIEM fundamentals
+              </p>
+            </div>
+
+            <div class="skill-card glass-card reveal" style="--delay: 0.38s">
+              <h4>Frontend</h4>
+              <p>
+                Angular (17–19), React, Vue, Next.js, Tailwind CSS, PrimeNG, Ionic,
+                HTML5, CSS3, Sass, Responsive UI
+              </p>
+            </div>
+
+            <div class="skill-card glass-card reveal" style="--delay: 0.42s">
+              <h4>Backend</h4>
+              <p>
+                Node.js (Express), Java (Spring Boot), REST APIs, JWT Authentication
+              </p>
+            </div>
+
+            <div class="skill-card glass-card reveal" style="--delay: 0.46s">
+              <h4 data-i18n data-en="Tools / DB" data-es="Herramientas / DB">
+                Tools / DB
+              </h4>
+              <p>
+                PostgreSQL, MySQL, MongoDB, Firebase, Git/GitHub, Docker, Figma,
+                Scrum, Testing (Jest)
+              </p>
+            </div>
           </div>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <script type="module" src="main.js"></script>
-  </body>
+
+    <section id="workshops" class="section">
+      <div class="section-content">
+        <p class="eyebrow reveal" style="--delay: 0s" data-i18n data-en="Workshops" data-es="Talleres">
+          Workshops
+        </p>
+        <h2 class="reveal" style="--delay: 0.08s" data-i18n-html
+          data-en="<span class='accent'>Technical training</span> and awareness."
+          data-es="<span class='accent'>Formación técnica</span> y concienciación.">
+          <span class="accent">Technical training</span> and awareness.
+        </h2>
+        <h3 class="reveal" style="--delay: 0.12s" data-i18n-html
+          data-en="I have given workshops and talks on cybersecurity in different institutions." data-es="He realizado talleres y charlas sobre ciberseguridad en diferentes
+          instituciones.">
+          I have given workshops and talks on cybersecurity in different
+          institutions.
+        </h3>
+        <div class="workshop-grid">
+          <article class="glass-card reveal" style="--delay: 0.14s">
+            <p class="tag" data-i18n data-en="01/2026 · Córdoba, Spain" data-es="01/2026 · Córdoba, España">
+              01/2026 · Córdoba, Spain
+            </p>
+            <h3 data-i18n data-en="&ldquo;Web audits in 2026&rdquo;" data-es="&ldquo;Auditorias web en 2026&rdquo;">
+              “Web audits in 2026”
+            </h3>
+            <p data-i18n data-en="Technical workshop (Security HighSchool, XI edition)."
+              data-es="Taller técnico (Security HighSchool, XI edición).">
+              Technical workshop (Security HighSchool, XI edition).
+            </p>
+          </article>
+          <article class="glass-card reveal" style="--delay: 0.18s">
+            <p class="tag" data-i18n data-en="02/2026 · Cádiz, Spain" data-es="02/2026 · Cádiz, España">
+              02/2026 · Cádiz, Spain
+            </p>
+            <h3 data-i18n data-en="&ldquo;Cybersecurity awareness&rdquo;"
+              data-es="&ldquo;Concienciación en ciberseguridad&rdquo;">
+              “Cybersecurity awareness”
+            </h3>
+            <p data-i18n data-en="Workshop (IES Rafael Alberti)." data-es="Taller (IES Rafael Alberti).">
+              Workshop (IES Rafael Alberti).
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="proof" class="section">
+      <div class="section-content">
+        <p class="eyebrow reveal" style="--delay: 0s" data-i18n data-en="Proof of work" data-es="Evidencia">
+          Proof of work
+        </p>
+        <h2 class="reveal" style="--delay: 0.08s" data-i18n data-en="Public evidence" data-es="Evidencia pública">
+          Public evidence
+        </h2>
+        <div class="proof-grid">
+          <article class="glass-card proof-card reveal" style="--delay: 0.14s">
+            <h3><span class="accent">GitHub</span> Proof</h3>
+            <p data-i18n-html
+              data-en="The main public evidence lives on <span class='accent'>GitHub</span>: repositories with <span class='accent'>security practices</span>, <span class='accent'>technical documentation</span>, and work notes."
+              data-es="Puedes ver parte de mis trabajos y proyectos en <span class='accent'>GitHub</span>: repositorios con <span class='accent'>prácticas de seguridad</span>, <span class='accent'>documentación técnica</span> y notas de trabajo.">
+              The main public evidence lives on <span class="accent">GitHub</span>:
+              repositories with <span class="accent">security practices</span>,
+              <span class="accent">technical documentation</span>, and work notes.
+            </p>
+            <a class="button primary" href="https://github.com/asier-toraya" target="_blank" rel="noopener" data-i18n
+              data-en="Visit GitHub" data-es="Visitar GitHub">Visit GitHub</a>
+          </article>
+          <div class="proof-highlights">
+            <article class="glass-card reveal" style="--delay: 0.18s">
+              <h4>Documentation</h4>
+              <p data-i18n data-en="Clear, traceable technical documentation."
+                data-es="Documentación técnica clara y trazable.">
+                Clear, traceable technical documentation.
+              </p>
+            </article>
+            <article class="glass-card reveal" style="--delay: 0.22s">
+              <h4>Labs / Writeups</h4>
+              <p data-i18n data-en="Lab notes and structured analysis."
+                data-es="Notas de laboratorio y análisis estructurados.">
+                Lab notes and structured analysis.
+              </p>
+            </article>
+            <article class="glass-card reveal" style="--delay: 0.26s">
+              <h4>Security notes</h4>
+              <p data-i18n data-en="Checklists and hardening for web environments."
+                data-es="Checklist y hardening aplicable a web.">
+                Checklists and hardening for web environments.
+              </p>
+            </article>
+            <article class="glass-card reveal" style="--delay: 0.3s">
+              <h4>Tooling</h4>
+              <p data-i18n data-en="Light automation and reproducible processes."
+                data-es="Automatización ligera y procesos reproducibles.">
+                Light automation and reproducible processes.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="section-content">
+        <p class="eyebrow reveal" style="--delay: 0s" data-i18n data-en="Projects" data-es="Proyectos">
+          Projects
+        </p>
+        <h2 class="reveal" style="--delay: 0.08s" data-i18n data-en="Projects and private case studies."
+          data-es="Proyectos y trabajo privado.">
+          Projects and private case studies.
+        </h2>
+        <p class="lead reveal" style="--delay: 0.12s" data-i18n-html
+          data-en="There are <span class='accent'>no public demos</span> deployed at the moment. For real evidence, see <span class='accent'>GitHub</span> and the <span class='accent'>Proof of Work</span> section. This space is reserved for upcoming case studies."
+          data-es="No hay <span class='accent'>demos públicas</span> desplegadas en este momento. Para evidencia real consulta <span class='accent'>GitHub</span> y la sección <span class='accent'>Proof of Work</span>. Aquí dejo espacio para próximos estudios de caso.">
+          There are <span class="accent">no public demos</span> deployed at the
+          moment. For real evidence, see <span class="accent">GitHub</span>
+          and the <span class="accent">Proof of Work</span> section. This
+          space is reserved for upcoming case studies.
+        </p>
+        <div class="project-grid">
+          <article class="glass-card reveal" style="--delay: 0.16s">
+            <p class="tag" data-i18n data-en="Case study" data-es="Caso de estudio">
+              Case study
+            </p>
+            <h3 data-i18n data-en="Case study" data-es="Caso de estudio">
+              Case study
+            </h3>
+            <p data-i18n data-en="Details under NDA. Shared in the right context."
+              data-es="Detalles bajo NDA. Se comparte en contexto adecuado.">
+              Details under NDA. Shared in the right context.
+            </p>
+          </article>
+          <article class="glass-card reveal" style="--delay: 0.2s">
+            <p class="tag" data-i18n data-en="In progress" data-es="En progreso">
+              In progress
+            </p>
+            <h3 data-i18n data-en="In progress" data-es="En progreso">In progress</h3>
+            <p data-i18n data-en="Project in development with launch TBD."
+              data-es="Proyecto en desarrollo con lanzamiento por definir.">
+              Project in development with launch TBD.
+            </p>
+          </article>
+          <article class="glass-card reveal" style="--delay: 0.24s">
+            <p class="tag" data-i18n data-en="Coming soon" data-es="Próximamente">
+              Coming soon
+            </p>
+            <h3 data-i18n data-en="Coming soon" data-es="Próximamente">Coming soon</h3>
+            <p data-i18n data-en="New case study focused on web security."
+              data-es="Nuevo caso de estudio orientado a seguridad web.">
+              New case study focused on web security.
+            </p>
+          </article>
+          <article class="glass-card reveal" style="--delay: 0.28s">
+            <p class="tag" data-i18n data-en="Research" data-es="Investigación">
+              Research
+            </p>
+            <h3 data-i18n data-en="Case study" data-es="Caso de estudio">
+              Case study
+            </h3>
+            <p data-i18n data-en="Applied research and technical documentation."
+              data-es="Investigación aplicada y documentación técnica.">
+              Applied research and technical documentation.
+            </p>
+          </article>
+        </div>
+        <div class="section-actions reveal" style="--delay: 0.32s">
+          <a class="button ghost" href="https://github.com/asier-toraya" target="_blank" rel="noopener" data-i18n
+            data-en="See GitHub" data-es="Ver GitHub">See GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact">
+      <div class="section-content">
+        <p class="eyebrow reveal" style="--delay: 0s" data-i18n data-en="Contact" data-es="Contacto">
+          Contact
+        </p>
+        <h2 class="reveal" style="--delay: 0.08s" data-i18n-html data-en="OPEN TO <span class='accent'>WORK</span>"
+          data-es="ABIERTO A <span class='accent'>TRABAJAR</span>">
+          OPEN TO<span class="accent">WORK</span>
+        </h2>
+        <h3 class="reveal" style="--delay: 0.08s" data-i18n-html
+          data-en="Ready to <span class='accent'>collaborate</span> on projects"
+          data-es="Listo para <span class='accent'>colaborar</span> en proyectos">
+          Ready to <span class="accent">collaborate</span> on projects
+        </h3>
+        <p class="lead reveal" style="--delay: 0.12s" data-i18n-html
+          data-en="If you need a technical profile focused on <span class='accent'>security</span> and <span class='accent'>frontend quality</span>, let's talk."
+          data-es="Si necesitas un perfil técnico con foco en <span class='accent'>seguridad</span> y <span class='accent'>calidad frontend</span>, conversemos.">
+          If you need a technical profile focused on
+          <span class="accent">security</span> and
+          <span class="accent">frontend quality</span>, let's talk.
+        </p>
+
+        <div class="contact-grid">
+          <article class="glass-card contact-card reveal" style="--delay: 0.18s">
+            <div class="contact-row">
+              <div>
+                <p class="tag" data-i18n data-en="Email" data-es="Email">
+                  Email
+                </p>
+                <a class="contact-link" href="mailto:asier-toraya@gmail.com">asier-toraya@gmail.com</a>
+              </div>
+              <button class="copy-btn" type="button" data-copy="asier-toraya@gmail.com" data-label-en="Copy email"
+                data-label-es="Copiar email" data-success-en="Copied" data-success-es="Copiado"
+                data-fail-en="Unavailable" data-fail-es="No disponible">
+                Copy email
+              </button>
+            </div>
+            <div class="contact-links">
+              <a href="https://github.com/asier-toraya" target="_blank" rel="noopener">GitHub</a>
+              <a href="https://www.linkedin.com/in/kasier" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+            <p class="contact-location" data-i18n data-en="Currently in Spain, open to move." data-es="Actualmente en
+              España, abierto a mudarme.">
+              Currently in Spain, open to move.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+
 </html>
