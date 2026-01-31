@@ -13,6 +13,23 @@ const sectionContents = Array.from(
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 const rand = (min, max) => Math.random() * (max - min) + min;
 const randInt = (min, max) => Math.floor(rand(min, max + 1));
+const easeInOutSine = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+
+const bezierPoint = (p0, p1, p2, t) => {
+  const mt = 1 - t;
+  return {
+    x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+    y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y,
+  };
+};
+
+const bezierTangent = (p0, p1, p2, t) => {
+  const mt = 1 - t;
+  return {
+    x: 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x),
+    y: 2 * mt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y),
+  };
+};
 
 // Box-Muller transform for natural clusters (more organic than uniform distribution).
 const randomGaussian = () => {
@@ -34,6 +51,8 @@ class Starfield {
     // - tier ratios control visual hierarchy
     this.config = {
       density: 0.00028,
+      // brightStarRatio controls the 2–6% subset with extra glow.
+      brightStarRatio: 0.04,
       tierRatios: { far: 0.6, mid: 0.3, near: 0.1 },
       tiers: {
         far: {
@@ -85,43 +104,76 @@ class Starfield {
       spread: rand(this.width * 0.08, this.width * 0.18),
     }));
 
+    const safeArea = {
+      x: this.width * 0.2,
+      y: this.height * 0.2,
+      w: this.width * 0.6,
+      h: this.height * 0.6,
+    };
+
     this.stars = [];
     ["far", "mid", "near"].forEach((tier) => {
       const tierConfig = this.config.tiers[tier];
       for (let i = 0; i < counts[tier]; i += 1) {
-        const useCluster = Math.random() < 0.35;
         let x = rand(0, this.width);
         let y = rand(0, this.height);
-        if (useCluster) {
-          const cluster = clusterCenters[randInt(0, clusterCenters.length - 1)];
-          x = clamp(
-            cluster.x + randomGaussian() * cluster.spread,
-            0,
-            this.width
-          );
-          y = clamp(
-            cluster.y + randomGaussian() * cluster.spread,
-            0,
-            this.height
-          );
+        let inSafeArea = false;
+        // Reduce density in the central "safe area" to protect text legibility.
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+          const useCluster = Math.random() < 0.35;
+          x = rand(0, this.width);
+          y = rand(0, this.height);
+          if (useCluster) {
+            const cluster = clusterCenters[randInt(0, clusterCenters.length - 1)];
+            x = clamp(
+              cluster.x + randomGaussian() * cluster.spread,
+              0,
+              this.width
+            );
+            y = clamp(
+              cluster.y + randomGaussian() * cluster.spread,
+              0,
+              this.height
+            );
+          }
+
+          inSafeArea =
+            x > safeArea.x &&
+            x < safeArea.x + safeArea.w &&
+            y > safeArea.y &&
+            y < safeArea.y + safeArea.h;
+          if (!inSafeArea || Math.random() < 0.35) {
+            break;
+          }
         }
+
+        const brightChance =
+          this.config.brightStarRatio *
+          (tier === "far" ? 0.4 : 1) *
+          (inSafeArea ? 0.25 : 1);
+        const isBright = Math.random() < brightChance;
+        const baseAlpha = rand(tierConfig.alpha[0], tierConfig.alpha[1]);
+        const adjustedAlpha = inSafeArea ? baseAlpha * 0.7 : baseAlpha;
+        const brightAlpha = clamp(adjustedAlpha + rand(0.22, 0.38), 0, 0.92);
 
         this.stars.push({
           x,
           y,
-          radius: rand(tierConfig.radius[0], tierConfig.radius[1]),
-          baseAlpha: rand(tierConfig.alpha[0], tierConfig.alpha[1]),
-          twinkleAmp: rand(
+          radius: rand(tierConfig.radius[0], tierConfig.radius[1]) + (isBright ? 0.3 : 0),
+          baseAlpha: isBright ? brightAlpha : adjustedAlpha,
+          // Bright stars twinkle more, but slower, to stay elegant.
+          twinkleAmp: isBright ? rand(0.02, 0.05) : rand(
             tierConfig.twinkleAmp[0],
             tierConfig.twinkleAmp[1]
           ),
-          twinkleSpeed: rand(
+          twinkleSpeed: isBright ? rand(0.003, 0.008) : rand(
             tierConfig.twinkleSpeed[0],
             tierConfig.twinkleSpeed[1]
           ),
           phase: rand(0, Math.PI * 2),
           tier,
-          glow: tierConfig.glow,
+          glow: tierConfig.glow || isBright,
+          isBright,
           boost: 0,
         });
       }
@@ -154,8 +206,10 @@ class Starfield {
       this.ctx.save();
       this.ctx.globalAlpha = alpha;
       if (star.glow) {
-        this.ctx.shadowBlur = 12;
-        this.ctx.shadowColor = "rgba(140, 170, 255, 0.6)";
+        this.ctx.shadowBlur = star.isBright ? 16 : 12;
+        this.ctx.shadowColor = star.isBright
+          ? "rgba(150, 185, 255, 0.75)"
+          : "rgba(140, 170, 255, 0.6)";
       }
       this.ctx.fillStyle = "rgba(210, 225, 255, 1)";
       this.ctx.beginPath();
@@ -170,46 +224,62 @@ class ShootingStarManager {
   constructor(context) {
     this.ctx = context;
     this.active = [];
-    this.maxActive = 3;
-    // Control frequency: lower probability = rarer shooting stars.
-    this.baseProbability = prefersReducedMotion ? 0.02 : 0.28;
-    this.lastTrigger = 0;
+    this.maxActive = 2;
+    this.scrollAccumulator = 0;
+    // Threshold controls shooting star frequency (≈0.65 * viewport height of scroll).
+    this.scrollThreshold = window.innerHeight * 0.65;
+    // Probability range keeps firing from feeling too regular.
+    this.probabilityRange = prefersReducedMotion ? [0.15, 0.3] : [0.6, 0.8];
   }
 
   handleScroll(scrollDelta) {
-    const now = performance.now();
-    if (scrollDelta < 40) return;
-    if (now - this.lastTrigger < 160) return;
-    this.lastTrigger = now;
+    if (scrollDelta < 2) return;
+    this.scrollAccumulator += scrollDelta;
+    if (this.scrollAccumulator < this.scrollThreshold) return;
+    this.scrollAccumulator = 0;
     if (this.active.length >= this.maxActive) return;
-    if (Math.random() > this.baseProbability) return;
+    const probability = rand(this.probabilityRange[0], this.probabilityRange[1]);
+    if (Math.random() > probability) return;
 
-    const delay = rand(120, 420);
+    const delay = rand(80, 220);
     window.setTimeout(() => this.spawn(), delay);
+  }
+
+  updateViewport(height) {
+    this.scrollThreshold = height * 0.65;
   }
 
   spawn() {
     if (this.active.length >= this.maxActive) return;
     const direction = Math.random() > 0.5 ? 1 : -1;
-    const angle = rand(15, 42) * (Math.PI / 180);
-    const speed = rand(0.9, 1.6); // px per ms
-    const vx = Math.cos(angle) * speed * direction;
-    const vy = Math.sin(angle) * speed;
-    const length = rand(120, 220);
-    const duration = rand(420, 900);
-    const startX =
-      direction === 1 ? rand(-0.15 * width, 0.2 * width) : rand(0.8 * width, 1.15 * width);
-    const startY = rand(0.05 * height, 0.65 * height);
+    const margin = width * 0.12;
+    const startX = direction === 1 ? -margin : width + margin;
+    const endX = direction === 1 ? width + margin : -margin;
+    const startY = rand(0.08 * height, 0.7 * height);
+    const endY = clamp(
+      startY + rand(-0.22 * height, 0.22 * height),
+      0.06 * height,
+      0.85 * height
+    );
+    const controlX =
+      (startX + endX) / 2 + rand(-0.12 * width, 0.12 * width);
+    const controlY = clamp(
+      (startY + endY) / 2 + rand(-0.18 * height, 0.18 * height),
+      0.05 * height,
+      0.9 * height
+    );
+    const duration = rand(2200, 3400);
+    const length = rand(150, 240);
+    const headSize = rand(2.0, 2.6);
 
     this.active.push({
       start: performance.now(),
       duration,
-      x: startX,
-      y: startY,
-      vx,
-      vy,
-      speed,
+      p0: { x: startX, y: startY },
+      p1: { x: controlX, y: controlY },
+      p2: { x: endX, y: endY },
       length,
+      headSize,
     });
   }
 
@@ -217,32 +287,39 @@ class ShootingStarManager {
     this.active = this.active.filter((star) => now - star.start < star.duration);
     this.active.forEach((star) => {
       const elapsed = now - star.start;
-      const progress = elapsed / star.duration;
-      const x = star.x + star.vx * elapsed;
-      const y = star.y + star.vy * elapsed;
-      const ux = star.vx / star.speed;
-      const uy = star.vy / star.speed;
-      const tailX = x - ux * star.length;
-      const tailY = y - uy * star.length;
-      const alpha = clamp(1 - progress, 0, 1);
+      const progress = clamp(elapsed / star.duration, 0, 1);
+      const eased = easeInOutSine(progress);
+      const position = bezierPoint(star.p0, star.p1, star.p2, eased);
+      const tangent = bezierTangent(star.p0, star.p1, star.p2, eased);
+      const tangentLength = Math.hypot(tangent.x, tangent.y) || 1;
+      const ux = tangent.x / tangentLength;
+      const uy = tangent.y / tangentLength;
+      const tailX = position.x - ux * star.length;
+      const tailY = position.y - uy * star.length;
+      const alpha = clamp(0.85 - progress * 0.55, 0, 1);
 
       this.ctx.save();
       this.ctx.globalAlpha = alpha;
-      this.ctx.lineWidth = 1.2;
-      this.ctx.shadowBlur = 8;
-      this.ctx.shadowColor = "rgba(140, 170, 255, 0.6)";
-      const gradient = this.ctx.createLinearGradient(tailX, tailY, x, y);
-      gradient.addColorStop(0, "rgba(130, 160, 255, 0)");
-      gradient.addColorStop(1, "rgba(220, 235, 255, 0.9)");
+      this.ctx.lineWidth = 1.3;
+      this.ctx.shadowBlur = 10;
+      this.ctx.shadowColor = "rgba(130, 160, 240, 0.55)";
+      const gradient = this.ctx.createLinearGradient(
+        tailX,
+        tailY,
+        position.x,
+        position.y
+      );
+      gradient.addColorStop(0, "rgba(120, 150, 220, 0)");
+      gradient.addColorStop(1, "rgba(210, 225, 255, 0.85)");
       this.ctx.strokeStyle = gradient;
       this.ctx.beginPath();
       this.ctx.moveTo(tailX, tailY);
-      this.ctx.lineTo(x, y);
+      this.ctx.lineTo(position.x, position.y);
       this.ctx.stroke();
 
-      this.ctx.fillStyle = "rgba(230, 240, 255, 0.95)";
+      this.ctx.fillStyle = "rgba(220, 232, 255, 0.95)";
       this.ctx.beginPath();
-      this.ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+      this.ctx.arc(position.x, position.y, star.headSize, 0, Math.PI * 2);
       this.ctx.fill();
       this.ctx.restore();
     });
@@ -278,9 +355,9 @@ class ConstellationManager {
     const width = this.starfield.width;
     const height = this.starfield.height;
     const safeArea = {
-      x: width * 0.32,
+      x: width * 0.2,
       y: height * 0.2,
-      w: width * 0.36,
+      w: width * 0.6,
       h: height * 0.6,
     };
 
@@ -461,6 +538,7 @@ const resizeCanvas = () => {
   canvas.style.height = `${height}px`;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   starfield.resize(width, height);
+  shootingStars.updateViewport(height);
 };
 
 resizeCanvas();
