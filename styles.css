@@ -1,0 +1,257 @@
+:root {
+  color-scheme: dark;
+  --bg-deep: #05070f;
+  --bg-mid: #0b1224;
+  --bg-glow: #1b2a52;
+  --text: #e6ecff;
+  --text-muted: #b4c2e6;
+  --accent: #8aa8ff;
+  --card: rgba(15, 23, 44, 0.55);
+  --glass: rgba(9, 14, 30, 0.7);
+  --line: rgba(255, 255, 255, 0.08);
+  --shadow: 0 30px 80px rgba(4, 8, 20, 0.6);
+  --max-width: 1040px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  background: radial-gradient(circle at 20% 20%, var(--bg-glow), var(--bg-mid) 45%, var(--bg-deep) 85%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+main,
+header {
+  position: relative;
+  z-index: 1;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 6vw;
+  backdrop-filter: blur(14px);
+  background: linear-gradient(135deg, rgba(7, 10, 22, 0.85), rgba(8, 12, 24, 0.35));
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.6rem;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+}
+
+.nav-links {
+  display: flex;
+  gap: 26px;
+  font-size: 0.95rem;
+}
+
+.nav-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.cta {
+  color: var(--text);
+  border: 1px solid rgba(138, 168, 255, 0.4);
+  padding: 8px 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background 0.3s ease, border 0.3s ease;
+}
+
+.cta:hover {
+  background: rgba(138, 168, 255, 0.15);
+  border-color: rgba(138, 168, 255, 0.8);
+}
+
+.section {
+  min-height: 100vh;
+  padding: 120px 6vw;
+  display: flex;
+  align-items: center;
+  scroll-margin-top: 90px;
+}
+
+.section-content {
+  max-width: var(--max-width);
+  width: 100%;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.section-content.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero h1,
+h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.hero h1 {
+  font-size: clamp(2.6rem, 5vw, 4.6rem);
+  margin-bottom: 24px;
+}
+
+h2 {
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  margin-bottom: 18px;
+}
+
+h3 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+
+h4 {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.eyebrow {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+  max-width: 680px;
+}
+
+.meta {
+  margin-top: 28px;
+  display: flex;
+  gap: 30px;
+  color: rgba(182, 196, 235, 0.8);
+  font-size: 0.95rem;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+  margin-top: 32px;
+}
+
+.project-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+}
+
+.project-card p {
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.project-card span {
+  color: rgba(176, 196, 255, 0.7);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.about-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.about-columns p {
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.contact-actions {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+}
+
+.contact .cta.primary {
+  background: rgba(138, 168, 255, 0.2);
+  border-color: rgba(138, 168, 255, 0.8);
+}
+
+@media (max-width: 860px) {
+  .nav {
+    padding: 16px 5vw;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .section {
+    padding: 110px 7vw;
+  }
+
+  .meta {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 540px) {
+  .cta {
+    padding: 6px 14px;
+  }
+
+  .lead {
+    font-size: 1rem;
+  }
+}

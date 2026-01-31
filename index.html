@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio · Desarrollador Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Manrope:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="starfield" aria-hidden="true"></canvas>
+
+    <header class="nav">
+      <a class="logo" href="#home">A.</a>
+      <nav class="nav-links" aria-label="Secciones principales">
+        <a href="#home">Home</a>
+        <a href="#projects">Proyectos</a>
+        <a href="#about">Sobre mí</a>
+        <a href="#contact">Contacto</a>
+      </nav>
+      <a class="cta" href="#contact">Disponible</a>
+    </header>
+
+    <main>
+      <section id="home" class="section hero">
+        <div class="section-content">
+          <p class="eyebrow">Creative Web Developer</p>
+          <h1>
+            Interfaces con precisión espacial, microinteracciones sutiles y
+            narrativas visuales.
+          </h1>
+          <p class="lead">
+            Diseño experiencias web premium donde el movimiento guía, nunca
+            distrae. Trabajo con producto, marca y equipos técnicos para llevar
+            ideas complejas a interfaces claras.
+          </p>
+          <div class="meta">
+            <span>Madrid · Remote</span>
+            <span>2026</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" class="section">
+        <div class="section-content">
+          <p class="eyebrow">Proyectos</p>
+          <h2>Productos digitales con enfoque en detalle y ritmo.</h2>
+          <div class="project-grid">
+            <article class="project-card">
+              <h3>Orbit Studio</h3>
+              <p>
+                Sistema visual para una plataforma creativa, con animaciones
+                guiadas por scroll y tipografía expresiva.
+              </p>
+              <span>Dirección de arte · Frontend</span>
+            </article>
+            <article class="project-card">
+              <h3>Signal Atlas</h3>
+              <p>
+                Dashboard de datos con UI modular, accesible y optimizada para
+                equipos distribuidos.
+              </p>
+              <span>UX · Performance</span>
+            </article>
+            <article class="project-card">
+              <h3>Halo Commerce</h3>
+              <p>
+                E-commerce minimal con microinteracciones sensoriales y
+                arquitectura CSS escalable.
+              </p>
+              <span>Motion · UI Systems</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" class="section">
+        <div class="section-content">
+          <p class="eyebrow">Sobre mí</p>
+          <h2>Trabajo entre la ingeniería y el diseño.</h2>
+          <p class="lead">
+            Me especializo en construir interfaces que se sienten fluidas,
+            limpias y precisas. Mi enfoque prioriza accesibilidad, rendimiento y
+            detalle visual, sin perder claridad.
+          </p>
+          <div class="about-columns">
+            <div>
+              <h4>Enfoque</h4>
+              <p>
+                Motion systems, Canvas, microinteracciones y diseño de sistemas
+                visuales coherentes.
+              </p>
+            </div>
+            <div>
+              <h4>Stack</h4>
+              <p>
+                HTML, CSS, JavaScript, WebGL ligero, tooling mínimo y
+                documentación clara.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="section contact">
+        <div class="section-content">
+          <p class="eyebrow">Contacto</p>
+          <h2>Hablemos de tu próxima experiencia digital.</h2>
+          <p class="lead">
+            Disponible para proyectos selectos y colaboraciones de producto.
+            Si tienes una idea ambiciosa, podemos darle forma.
+          </p>
+          <div class="contact-actions">
+            <a class="cta primary" href="mailto:hola@portfolio.dev"
+              >Enviar mensaje</a
+            >
+            <span>hola@portfolio.dev</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

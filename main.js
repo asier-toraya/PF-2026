@@ -1,0 +1,517 @@
+const canvas = document.getElementById("starfield");
+const ctx = canvas.getContext("2d");
+
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+const sections = Array.from(document.querySelectorAll(".section"));
+const sectionContents = Array.from(
+  document.querySelectorAll(".section-content")
+);
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+const rand = (min, max) => Math.random() * (max - min) + min;
+const randInt = (min, max) => Math.floor(rand(min, max + 1));
+
+// Box-Muller transform for natural clusters (more organic than uniform distribution).
+const randomGaussian = () => {
+  let u = 0;
+  let v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+};
+
+class Starfield {
+  constructor(context) {
+    this.ctx = context;
+    this.width = 0;
+    this.height = 0;
+    this.stars = [];
+    // Density and tiers can be tuned here.
+    // - density controls total star count per pixel
+    // - tier ratios control visual hierarchy
+    this.config = {
+      density: 0.00028,
+      tierRatios: { far: 0.6, mid: 0.3, near: 0.1 },
+      tiers: {
+        far: {
+          radius: [0.4, 1.1],
+          alpha: [0.06, 0.18],
+          twinkleAmp: [0.0, 0.01],
+          twinkleSpeed: [0.002, 0.006],
+          parallax: 0.015,
+          glow: false,
+        },
+        mid: {
+          radius: [0.6, 1.6],
+          alpha: [0.16, 0.32],
+          twinkleAmp: [0.01, 0.03],
+          twinkleSpeed: [0.006, 0.015],
+          parallax: 0.035,
+          glow: false,
+        },
+        near: {
+          radius: [1.2, 2.4],
+          alpha: [0.28, 0.55],
+          twinkleAmp: [0.015, 0.035],
+          twinkleSpeed: [0.008, 0.018],
+          parallax: 0.06,
+          glow: true,
+        },
+      },
+    };
+  }
+
+  resize(width, height) {
+    this.width = width;
+    this.height = height;
+    this.generateStars();
+  }
+
+  generateStars() {
+    const area = this.width * this.height;
+    const total = Math.max(160, Math.round(area * this.config.density));
+    const counts = {
+      far: Math.round(total * this.config.tierRatios.far),
+      mid: Math.round(total * this.config.tierRatios.mid),
+      near: Math.max(12, total - Math.round(total * 0.9)),
+    };
+
+    const clusterCenters = Array.from({ length: 6 }, () => ({
+      x: rand(0, this.width),
+      y: rand(0, this.height),
+      spread: rand(this.width * 0.08, this.width * 0.18),
+    }));
+
+    this.stars = [];
+    ["far", "mid", "near"].forEach((tier) => {
+      const tierConfig = this.config.tiers[tier];
+      for (let i = 0; i < counts[tier]; i += 1) {
+        const useCluster = Math.random() < 0.35;
+        let x = rand(0, this.width);
+        let y = rand(0, this.height);
+        if (useCluster) {
+          const cluster = clusterCenters[randInt(0, clusterCenters.length - 1)];
+          x = clamp(
+            cluster.x + randomGaussian() * cluster.spread,
+            0,
+            this.width
+          );
+          y = clamp(
+            cluster.y + randomGaussian() * cluster.spread,
+            0,
+            this.height
+          );
+        }
+
+        this.stars.push({
+          x,
+          y,
+          radius: rand(tierConfig.radius[0], tierConfig.radius[1]),
+          baseAlpha: rand(tierConfig.alpha[0], tierConfig.alpha[1]),
+          twinkleAmp: rand(
+            tierConfig.twinkleAmp[0],
+            tierConfig.twinkleAmp[1]
+          ),
+          twinkleSpeed: rand(
+            tierConfig.twinkleSpeed[0],
+            tierConfig.twinkleSpeed[1]
+          ),
+          phase: rand(0, Math.PI * 2),
+          tier,
+          glow: tierConfig.glow,
+          boost: 0,
+        });
+      }
+    });
+  }
+
+  resetBoosts() {
+    this.stars.forEach((star) => {
+      star.boost = 0;
+    });
+  }
+
+  getRenderPosition(star, scrollY) {
+    const parallax = this.config.tiers[star.tier].parallax;
+    let y = star.y + scrollY * parallax;
+    y = ((y % this.height) + this.height) % this.height;
+    return { x: star.x, y };
+  }
+
+  draw(time, scrollY) {
+    const reducedTwinkle = prefersReducedMotion ? 0.25 : 1;
+    this.stars.forEach((star) => {
+      const { x, y } = this.getRenderPosition(star, scrollY);
+      const twinkle =
+        Math.sin(time * star.twinkleSpeed + star.phase) *
+        star.twinkleAmp *
+        reducedTwinkle;
+      const alpha = clamp(star.baseAlpha + twinkle + star.boost, 0, 1);
+
+      this.ctx.save();
+      this.ctx.globalAlpha = alpha;
+      if (star.glow) {
+        this.ctx.shadowBlur = 12;
+        this.ctx.shadowColor = "rgba(140, 170, 255, 0.6)";
+      }
+      this.ctx.fillStyle = "rgba(210, 225, 255, 1)";
+      this.ctx.beginPath();
+      this.ctx.arc(x, y, star.radius, 0, Math.PI * 2);
+      this.ctx.fill();
+      this.ctx.restore();
+    });
+  }
+}
+
+class ShootingStarManager {
+  constructor(context) {
+    this.ctx = context;
+    this.active = [];
+    this.maxActive = 3;
+    // Control frequency: lower probability = rarer shooting stars.
+    this.baseProbability = prefersReducedMotion ? 0.02 : 0.28;
+    this.lastTrigger = 0;
+  }
+
+  handleScroll(scrollDelta) {
+    const now = performance.now();
+    if (scrollDelta < 40) return;
+    if (now - this.lastTrigger < 160) return;
+    this.lastTrigger = now;
+    if (this.active.length >= this.maxActive) return;
+    if (Math.random() > this.baseProbability) return;
+
+    const delay = rand(120, 420);
+    window.setTimeout(() => this.spawn(), delay);
+  }
+
+  spawn() {
+    if (this.active.length >= this.maxActive) return;
+    const direction = Math.random() > 0.5 ? 1 : -1;
+    const angle = rand(15, 42) * (Math.PI / 180);
+    const speed = rand(0.9, 1.6); // px per ms
+    const vx = Math.cos(angle) * speed * direction;
+    const vy = Math.sin(angle) * speed;
+    const length = rand(120, 220);
+    const duration = rand(420, 900);
+    const startX =
+      direction === 1 ? rand(-0.15 * width, 0.2 * width) : rand(0.8 * width, 1.15 * width);
+    const startY = rand(0.05 * height, 0.65 * height);
+
+    this.active.push({
+      start: performance.now(),
+      duration,
+      x: startX,
+      y: startY,
+      vx,
+      vy,
+      speed,
+      length,
+    });
+  }
+
+  draw(now) {
+    this.active = this.active.filter((star) => now - star.start < star.duration);
+    this.active.forEach((star) => {
+      const elapsed = now - star.start;
+      const progress = elapsed / star.duration;
+      const x = star.x + star.vx * elapsed;
+      const y = star.y + star.vy * elapsed;
+      const ux = star.vx / star.speed;
+      const uy = star.vy / star.speed;
+      const tailX = x - ux * star.length;
+      const tailY = y - uy * star.length;
+      const alpha = clamp(1 - progress, 0, 1);
+
+      this.ctx.save();
+      this.ctx.globalAlpha = alpha;
+      this.ctx.lineWidth = 1.2;
+      this.ctx.shadowBlur = 8;
+      this.ctx.shadowColor = "rgba(140, 170, 255, 0.6)";
+      const gradient = this.ctx.createLinearGradient(tailX, tailY, x, y);
+      gradient.addColorStop(0, "rgba(130, 160, 255, 0)");
+      gradient.addColorStop(1, "rgba(220, 235, 255, 0.9)");
+      this.ctx.strokeStyle = gradient;
+      this.ctx.beginPath();
+      this.ctx.moveTo(tailX, tailY);
+      this.ctx.lineTo(x, y);
+      this.ctx.stroke();
+
+      this.ctx.fillStyle = "rgba(230, 240, 255, 0.95)";
+      this.ctx.beginPath();
+      this.ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+      this.ctx.fill();
+      this.ctx.restore();
+    });
+  }
+}
+
+class ConstellationManager {
+  constructor(context, starfield) {
+    this.ctx = context;
+    this.starfield = starfield;
+    this.active = [];
+    this.lastTriggered = new Map();
+    this.cooldown = 12000;
+    this.sectionRegions = {
+      home: (x, y, w, h) => x < w * 0.48 && y < h * 0.65,
+      projects: (x, y, w, h) => x > w * 0.52 && y < h * 0.7,
+      about: (x, y, w, h) => x < w * 0.48 && y > h * 0.35,
+      contact: (x, y, w, h) => x > w * 0.52 && y > h * 0.4,
+    };
+  }
+
+  trigger(sectionId, scrollY) {
+    const now = performance.now();
+    const last = this.lastTriggered.get(sectionId) || 0;
+    if (now - last < this.cooldown) return;
+    const constellation = this.createConstellation(sectionId, scrollY);
+    if (!constellation) return;
+    this.active.push(constellation);
+    this.lastTriggered.set(sectionId, now);
+  }
+
+  createConstellation(sectionId, scrollY) {
+    const width = this.starfield.width;
+    const height = this.starfield.height;
+    const safeArea = {
+      x: width * 0.32,
+      y: height * 0.2,
+      w: width * 0.36,
+      h: height * 0.6,
+    };
+
+    const regionPredicate =
+      this.sectionRegions[sectionId] || (() => true);
+
+    // Select stars from mid/near tiers and outside the safe area to avoid text.
+    const candidates = this.starfield.stars
+      .filter((star) => star.tier !== "far")
+      .map((star) => {
+        const pos = this.starfield.getRenderPosition(star, scrollY);
+        return { star, x: pos.x, y: pos.y };
+      })
+      .filter(
+        (item) =>
+          !(
+            item.x > safeArea.x &&
+            item.x < safeArea.x + safeArea.w &&
+            item.y > safeArea.y &&
+            item.y < safeArea.y + safeArea.h
+          )
+      )
+      .filter((item) => regionPredicate(item.x, item.y, width, height));
+
+    const fallbackCandidates =
+      candidates.length >= 6
+        ? candidates
+        : this.starfield.stars
+            .filter((star) => star.tier !== "far")
+            .map((star) => {
+              const pos = this.starfield.getRenderPosition(star, scrollY);
+              return { star, x: pos.x, y: pos.y };
+            })
+            .filter(
+              (item) =>
+                !(
+                  item.x > safeArea.x &&
+                  item.x < safeArea.x + safeArea.w &&
+                  item.y > safeArea.y &&
+                  item.y < safeArea.y + safeArea.h
+                )
+            );
+
+    if (fallbackCandidates.length < 6) return null;
+
+    const targetCount = randInt(6, Math.min(10, fallbackCandidates.length));
+    const used = new Set();
+    const chain = [];
+    let current =
+      fallbackCandidates[randInt(0, fallbackCandidates.length - 1)];
+    chain.push(current.star);
+    used.add(current.star);
+
+    // Build a loose chain using nearest-neighbor picks for an abstract constellation shape.
+    for (let i = 1; i < targetCount; i += 1) {
+      const pool = fallbackCandidates
+        .filter((item) => !used.has(item.star))
+        .map((item) => ({
+          ...item,
+          dist: Math.hypot(item.x - current.x, item.y - current.y),
+        }))
+        .filter((item) => item.dist > 35 && item.dist < 220)
+        .sort((a, b) => a.dist - b.dist);
+
+      const pickPool = pool.length > 0 ? pool : fallbackCandidates;
+      const pick = pickPool[Math.min(randInt(0, 3), pickPool.length - 1)];
+      current = pick;
+      chain.push(current.star);
+      used.add(current.star);
+    }
+
+    const formStep = prefersReducedMotion ? 90 : rand(180, 260);
+    const fadeStep = prefersReducedMotion ? 90 : rand(160, 240);
+    const holdDuration = prefersReducedMotion ? 2200 : rand(2200, 3800);
+
+    return {
+      stars: chain,
+      startTime: performance.now(),
+      formStep,
+      fadeStep,
+      holdDuration,
+      boostMax: 0.6,
+      lineAlpha: 0,
+    };
+  }
+
+  update(now, scrollY) {
+    this.active = this.active.filter((constellation) => {
+      const {
+        stars,
+        startTime,
+        formStep,
+        fadeStep,
+        holdDuration,
+        boostMax,
+      } = constellation;
+
+      const totalForm = formStep * stars.length;
+      const holdStart = totalForm;
+      const holdEnd = holdStart + holdDuration;
+      const fadeStart = holdEnd;
+      const totalFade = fadeStep * stars.length;
+      const fadeEnd = fadeStart + totalFade;
+
+      const t = now - startTime;
+      if (t > fadeEnd) return false;
+
+      stars.forEach((star, index) => {
+        const formStart = index * formStep;
+        const formEnd = formStart + formStep;
+        const fadeIndex = stars.length - 1 - index;
+        const starFadeStart = fadeStart + fadeIndex * fadeStep;
+        const starFadeEnd = starFadeStart + fadeStep;
+
+        let boost = 0;
+        if (t >= formStart && t < formEnd) {
+          const progress = (t - formStart) / formStep;
+          boost = boostMax * (0.5 - 0.5 * Math.cos(Math.PI * progress));
+        } else if (t >= formEnd && t < holdEnd) {
+          boost = boostMax;
+        } else if (t >= starFadeStart && t < starFadeEnd) {
+          const progress = 1 - (t - starFadeStart) / fadeStep;
+          boost = boostMax * progress;
+        }
+
+        star.boost = Math.max(star.boost, boost);
+      });
+
+      const lineStart = formStep * 2.5;
+      const lineIn = clamp((t - lineStart) / (formStep * 2), 0, 1);
+      const lineOut = t > fadeStart ? 1 - clamp((t - fadeStart) / (fadeStep * 2), 0, 1) : 1;
+      constellation.lineAlpha = 0.35 * Math.min(lineIn, lineOut);
+
+      return true;
+    });
+  }
+
+  drawLines(scrollY) {
+    this.active.forEach((constellation) => {
+      if (constellation.lineAlpha <= 0) return;
+      this.ctx.save();
+      this.ctx.globalAlpha = constellation.lineAlpha;
+      this.ctx.lineWidth = 1;
+      this.ctx.shadowBlur = 6;
+      this.ctx.shadowColor = "rgba(120, 150, 255, 0.25)";
+      this.ctx.strokeStyle = "rgba(150, 180, 255, 0.22)";
+      // Lines connect stars in the selected chain order.
+      this.ctx.beginPath();
+      constellation.stars.forEach((star, index) => {
+        const pos = this.starfield.getRenderPosition(star, scrollY);
+        if (index === 0) {
+          this.ctx.moveTo(pos.x, pos.y);
+        } else {
+          this.ctx.lineTo(pos.x, pos.y);
+        }
+      });
+      this.ctx.stroke();
+      this.ctx.restore();
+    });
+  }
+}
+
+let width = window.innerWidth;
+let height = window.innerHeight;
+let dpr = window.devicePixelRatio || 1;
+
+const starfield = new Starfield(ctx);
+const shootingStars = new ShootingStarManager(ctx);
+const constellations = new ConstellationManager(ctx, starfield);
+
+const resizeCanvas = () => {
+  width = window.innerWidth;
+  height = window.innerHeight;
+  dpr = window.devicePixelRatio || 1;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  starfield.resize(width, height);
+};
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+let lastScrollY = window.scrollY;
+window.addEventListener(
+  "scroll",
+  () => {
+    const currentScrollY = window.scrollY;
+    const delta = Math.abs(currentScrollY - lastScrollY);
+    shootingStars.handleScroll(delta);
+    lastScrollY = currentScrollY;
+  },
+  { passive: true }
+);
+
+const observer = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const content = entry.target.querySelector(".section-content");
+        if (content) content.classList.add("is-visible");
+        constellations.trigger(entry.target.id, window.scrollY);
+      }
+    });
+  },
+  { threshold: 0.55 }
+);
+
+sections.forEach((section) => observer.observe(section));
+
+const revealOnLoad = () => {
+  sectionContents.forEach((content) => {
+    const rect = content.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.8) {
+      content.classList.add("is-visible");
+    }
+  });
+};
+
+revealOnLoad();
+
+const animate = (time) => {
+  ctx.clearRect(0, 0, width, height);
+  starfield.resetBoosts();
+  constellations.update(time, window.scrollY);
+  starfield.draw(time, window.scrollY);
+  constellations.drawLines(window.scrollY);
+  shootingStars.draw(time);
+  requestAnimationFrame(animate);
+};
+
+requestAnimationFrame(animate);
