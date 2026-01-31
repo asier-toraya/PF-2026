@@ -528,6 +528,32 @@ const starfield = new Starfield(ctx);
 const shootingStars = new ShootingStarManager(ctx);
 const constellations = new ConstellationManager(ctx, starfield);
 
+const parallaxElements = Array.from(document.querySelectorAll(".glass-card"));
+let parallaxRaf = null;
+const updateParallax = () => {
+  if (prefersReducedMotion) {
+    parallaxElements.forEach((element) => {
+      element.style.setProperty("--parallax-y", "0px");
+    });
+    return;
+  }
+  const mid = window.innerHeight * 0.5;
+  parallaxElements.forEach((element) => {
+    const rect = element.getBoundingClientRect();
+    const offset = rect.top + rect.height * 0.5 - mid;
+    const translate = clamp(-offset * 0.018, -10, 10);
+    element.style.setProperty("--parallax-y", `${translate.toFixed(2)}px`);
+  });
+};
+
+const scheduleParallax = () => {
+  if (parallaxRaf) return;
+  parallaxRaf = requestAnimationFrame(() => {
+    parallaxRaf = null;
+    updateParallax();
+  });
+};
+
 const resizeCanvas = () => {
   width = window.innerWidth;
   height = window.innerHeight;
@@ -539,6 +565,7 @@ const resizeCanvas = () => {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   starfield.resize(width, height);
   shootingStars.updateViewport(height);
+  scheduleParallax();
 };
 
 resizeCanvas();
@@ -560,6 +587,7 @@ window.addEventListener(
     shootingStars.handleScroll(delta);
     lastScrollY = currentScrollY;
     updateBackToTop();
+    scheduleParallax();
   },
   { passive: true }
 );
@@ -599,6 +627,7 @@ const revealOnLoad = () => {
 };
 
 revealOnLoad();
+scheduleParallax();
 
 const animate = (time) => {
   ctx.clearRect(0, 0, width, height);
